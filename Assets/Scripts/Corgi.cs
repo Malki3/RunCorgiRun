@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class Corgi : MonoBehaviour
 {
@@ -9,11 +10,61 @@ public class Corgi : MonoBehaviour
     
     private SpriteRenderer corgiSpriteRenderer;
     private bool isDrunk  = false;
+    private bool isPlastered  = false;
     private Coroutine soberUpCoroutine;
+
+    private int randomMoveCounter = 0;
+    private int lastRandomDirection = 0;
 
     public void Awake()
     {
         corgiSpriteRenderer = GetComponent<SpriteRenderer>();
+    }
+
+    public void Update()
+    {
+        if (isPlastered)
+        {
+            MoveRandomly();
+        }
+    }
+
+    private void MoveRandomly()
+    {
+        int direction = lastRandomDirection;
+        
+        if (randomMoveCounter == 0)
+        {
+            direction = Random.Range(0, 4);
+            randomMoveCounter = Random.Range(GameParameters.CorgiMinimumRandomMoveLength,
+                GameParameters.CorgiMaximumRandomMoveLength);
+            lastRandomDirection = direction;
+        }
+
+        switch (direction)
+        {
+            case 0:
+                Move(Vector2.up);
+                break;
+            case 1:
+                Move(Vector2.down);
+                break;
+            case 2:
+                Move(Vector2.left);
+                break;
+            case 3:
+                Move(Vector2.right);
+                break;
+        }
+        
+        randomMoveCounter--;
+    }
+
+    public void MoveManually(Vector2 direction)
+    {
+        if (isPlastered)
+            return;
+        Move(direction);
     }
 
     public void Move(Vector2 direction)
@@ -47,21 +98,48 @@ public class Corgi : MonoBehaviour
         }
         if (other.tag == "Bone")
         {
-            print("bone hit");
+            AddPointToScore();
+            Destroy(other.gameObject);
         }
         if (other.tag == "Pill")
         {
-            print("pill hit");
+            SoberUp();
+            Destroy(other.gameObject);
         }
 
+    }
+
+    private void AddPointToScore()
+    {
+        ScoreKeeper.AddPoint();
+        print("Score is: " +ScoreKeeper.GetScore());
+    }
+
+    public void OnCollisionEnter2D(Collision2D other)
+    {
+        if (other.collider.tag == "Moonshine")
+        {
+            GetPlastered();
+            Destroy(other.gameObject);
+        }
+    }
+
+    private void GetPlastered()
+    {
+        isPlastered = true;
+        Inebriate();
     }
 
     private void GetDrunk()
     {
         isDrunk = true;
+        Inebriate();
+    }
+    
+    private void Inebriate()
+    {
         ChangeToDrunkSprite();
         StartSoberingUp();
-
     }
 
     private void StartSoberingUp()
@@ -82,6 +160,7 @@ public class Corgi : MonoBehaviour
     private void SoberUp()
     {
         isDrunk = false;
+        isPlastered = false;
         ChangeToNormalSprite();
     }
 

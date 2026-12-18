@@ -7,6 +7,7 @@ public class Corgi : MonoBehaviour
 {
     public Sprite NormalSprite;
     public Sprite DrunkSprite;
+    public UI Ui;
     
     private SpriteRenderer corgiSpriteRenderer;
     private bool isDrunk  = false;
@@ -112,7 +113,8 @@ public class Corgi : MonoBehaviour
     private void AddPointToScore()
     {
         ScoreKeeper.AddPoint();
-        print("Score is: " +ScoreKeeper.GetScore());
+        Ui.ShowScore();
+
     }
 
     public void OnCollisionEnter2D(Collision2D other)
